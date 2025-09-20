@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Inventory System</title>
+    <link href="Dynamic%20Inventory%20System_files/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="Dynamic%20Inventory%20System_files/all.min.css">
+    <script src="Dynamic%20Inventory%20System_files/jspdf.umd.min.js"></script>
+    <script src="Dynamic%20Inventory%20System_files/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fff;
+            padding-top: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #1a2530);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .property-details {
+            background-color: var(--light-bg);
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin: 30px 0 20px;
+            font-weight: 600;
+        }
+        
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .inventory-table th {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+        }
+        
+        .inventory-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        
+        .inventory-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .inventory-table tr:hover {
+            background-color: #e9f0f7;
+        }
+        
+        .thumbnail {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .condition-excellent {
+            color: #28a745;
+            font-weight: 500;
+        }
+        
+        .condition-good {
+            color: #ffc107;
+            font-weight: 500;
+        }
+        
+        .condition-poor {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--primary-color;
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+        
+        .figure-badge {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+        }
+        
+        .declaration {
+            background-color: var(--light-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 40px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .signature-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .config-panel {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .upload-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .editable {
+            background-color: #fff8e1;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px dashed #ffc107;
+            min-height: 30px;
+        }
+        
+        .editable:focus {
+            outline: none;
+            border: 1px solid #3498db;
+            background-color: #e3f2fd;
+        }
+        
+        .meter-reading {
+            width: 80px;
+            display: inline-block;
+        }
+        
+        .dynamic-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        @media (max-width: 768px) {
+            .inventory-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .thumbnail {
+                width: 80px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body style="" class="">
+    <div class="container">
+        <div class="header text-center">
+            <h1><i class="fas fa-home me-2"></i>Dynamic Inventory System</h1>
+         </div>
+
+
+
+        <!-- Property Details Section -->
+        <div class="property-details mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Property Details</h4>
+                <button id="editProperty" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit me-1"></i>Edit</button>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Address:</strong><br>
+                    <span class="editable" contenteditable="false" id="propertyAddress">str. Prof. Aurel Popa, nr. 1, scara B, ap 14, Strand II, Sibiu,&nbsp;550077</span></p>
+                </div>
+                <div class="col-md-3">
+                    <p><strong>House Type:</strong> 
+                    <span class="editable" contenteditable="false" id="houseType">Flat/Apartment</span></p>
+                    <p><strong>Detachment:</strong> 
+                    <span class="editable" contenteditable="false" id="detachment">Block</span></p>
+                </div>
+                <div class="col-md-3">
+                    <p><strong>Date of Report:</strong> <span id="currentDate">20/09/2025</span></p>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="inventoryTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="hallway-tab" data-bs-toggle="tab" data-bs-target="#hallway" type="button" role="tab" aria-selected="false" tabindex="-1">Hallway</button>
+            </li>
+
+            <!-- Dynamic tabs will be added here -->
+        <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="meter-tab" data-bs-toggle="tab" data-bs-target="#meter" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Meter
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="loft-tab" data-bs-toggle="tab" data-bs-target="#loft" type="button" role="tab" aria-selected="true">
+                        Loft
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="issue-tab" data-bs-toggle="tab" data-bs-target="#issue" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Issue
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="living-area-tab" data-bs-toggle="tab" data-bs-target="#living-area" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Living-area
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="kitchen-tab" data-bs-toggle="tab" data-bs-target="#kitchen" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Kitchen
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upstairs-tab" data-bs-toggle="tab" data-bs-target="#upstairs" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Upstairs
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="central-tab" data-bs-toggle="tab" data-bs-target="#central" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Central
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="downstairs-bathroom-tab" data-bs-toggle="tab" data-bs-target="#downstairs-bathroom" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Downstairs-bathroom
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="exterior-tab" data-bs-toggle="tab" data-bs-target="#exterior" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Exterior
+                    </button>
+                </li><li class="nav-item" role="presentation">
+                    <button class="nav-link" id="dining-tab" data-bs-toggle="tab" data-bs-target="#dining" type="button" role="tab" aria-selected="false" tabindex="-1">
+                        Dining
+                    </button>
+                </li></ul>
+
+        <div class="tab-content" id="inventoryTabsContent">
+            <!-- External Section -->
+            <div class="tab-pane fade" id="external" role="tabpanel" aria-labelledby="external-tab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="section-title mb-0">1.3. External Surfaces</h3>
+                    <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                        <i class="fas fa-edit me-1"></i>Edit Section
+                    </button>
+                </div>
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th width="25%">Item</th>
+                            <th width="45%">Details</th>
+                            <th width="30%">Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Front Yard</td>
+                            <td>
+                                <span class="editable" contenteditable="false">Material: Concrete. Condition: Good. Weed free, clear.</span>
+                            </td>
+                            <td>
+                                <span class="figure-badge">Fig 1</span>
+                                <img src="Dynamic%20Inventory%20System_files/ffffff_004" class="thumbnail" alt="Front Yard" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-name="front-yard">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Rear Yard</td>
+                            <td>
+                                <span class="editable" contenteditable="false">Material: Concrete. Condition: Excellent. Weed free, clean.</span>
+                            </td>
+                            <td>
+                                <span class="figure-badge">Fig 2</span>
+                                <img src="Dynamic%20Inventory%20System_files/ffffff_003" class="thumbnail" alt="Rear Yard" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-name="rear-yard">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Hallway Section -->
+            <div class="tab-pane fade" id="hallway" role="tabpanel" aria-labelledby="hallway-tab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="section-title mb-0">1.4. Entrance/Hallway</h3>
+                    <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                </div>
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th width="25%">Item</th>
+                            <th width="45%">Details</th>
+                            <th width="30%">Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Front Door</td>
+                            <td>
+                                <span class="editable" contenteditable="false"></span>
+                            </td>
+                            <td>
+                                <span class="figure-badge">Fig 3</span>
+                                <img src="Dynamic%20Inventory%20System_files/ffffff_002" class="thumbnail" alt="Front Door" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-name="front-door">
+                            </td>
+                        </tr>
+                    <tr>
+                <td>Main3</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition in General: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-main3.jpg" class="thumbnail" alt="Main3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mVv74WWJ/hallway-main3.jpg">
+                </td>
+            </tr><tr>
+                <td>Main2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition in General: &nbsp;Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-main2.jpg" class="thumbnail" alt="Main2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/hR2g4DHr/hallway-main2.jpg">
+                </td>
+            </tr><tr>
+                <td>Main</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition in General: &nbsp;Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-main.jpg" class="thumbnail" alt="Main" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/YBwQKwNj/hallway-main.jpg">
+                </td>
+            </tr><tr>
+                <td>Painting1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-painting1.jpg" class="thumbnail" alt="Painting1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/Zy1WQnY/hallway-painting1.jpg">
+                </td>
+            </tr><tr>
+                <td>Painting2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-painting2.jpg" class="thumbnail" alt="Painting2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/KzzV5smd/hallway-painting2.jpg">
+                </td>
+            </tr><tr>
+                <td>Painting3</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/hallway-painting3.jpg" class="thumbnail" alt="Painting3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8DByNNNk/hallway-painting3.jpg">
+                </td>
+            </tr></tbody>
+                </table>
+            </div>
+
+            <!-- Meters Section -->
+            <div class="tab-pane fade" id="meters" role="tabpanel" aria-labelledby="meters-tab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="section-title mb-0">Meter Readings</h3>
+                    <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                        <i class="fas fa-edit me-1"></i>Edit Section
+                    </button>
+                </div>
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th width="25%">Meter Type</th>
+                            <th width="45%">Details</th>
+                            <th width="30%">Image &amp; Reading</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Electricity Meter</td>
+                            <td>
+                                <span class="editable" contenteditable="false">Digital meter, located in hallway cupboard.</span>
+                            </td>
+                            <td>
+                                <span class="figure-badge">Fig 4</span>
+                                <img src="Dynamic%20Inventory%20System_files/ffffff" class="thumbnail" alt="Electricity Meter" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-name="electricity-meter">
+                                <div class="mt-2">
+                                    <label class="form-label">Reading:</label>
+                                    <input type="text" class="form-control form-control-sm meter-reading" value="024681">
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dynamic sections will be added here -->
+            <div id="dynamicSections"></div>
+        <div class="tab-pane fade dynamic-section" id="meter" role="tabpanel" aria-labelledby="meter-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Meter</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-check me-1"></i>Save</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Gas</td>
+                <td>
+                    <span class="editable" contenteditable="true">Reading : 2439.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/meter-gas.jpg" class="thumbnail" alt="Gas" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/WNLktfqZ/meter-gas.jpg">
+                </td>
+            </tr><tr>
+                <td>Water</td>
+                <td>
+                    <span class="editable" contenteditable="true">Reading: 3612.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/meter-water.jpg" class="thumbnail" alt="Water" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/nsKd4NjT/meter-water.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section active show" id="loft" role="tabpanel" aria-labelledby="loft-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Loft</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Draws1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good with some discolouration.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-draws1.jpg" class="thumbnail" alt="Draws1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/R4GN3H3R/loft-draws1.jpg">
+                </td>
+            </tr><tr>
+                <td>Hatch</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-hatch.jpg" class="thumbnail" alt="Hatch" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/DP28HCtJ/loft-hatch.jpg">
+                </td>
+            </tr><tr>
+                <td>Light2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-light2.jpg" class="thumbnail" alt="Light2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8gdBbXS7/loft-light2.jpg">
+                </td>
+            </tr><tr>
+                <td>Annex2 Entry Doors2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-annex2-entry-doors2.jpg" class="thumbnail" alt="Annex2 Entry Doors2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/SwW0wfRP/loft-annex2-entry-doors2.jpg">
+                </td>
+            </tr><tr>
+                <td>Light1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-light1.jpg" class="thumbnail" alt="Light1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/TDkcgtGy/loft-light1.jpg">
+                </td>
+            </tr><tr>
+                <td>Draws</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-draws.jpg" class="thumbnail" alt="Draws" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mCs5tGXM/loft-draws.jpg">
+                </td>
+            </tr><tr>
+                <td>Bed</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-bed.jpg" class="thumbnail" alt="Bed" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/C57fhnZV/loft-bed.jpg">
+                </td>
+            </tr><tr>
+                <td>Annex1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 8</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-annex1.jpg" class="thumbnail" alt="Annex1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mF6NsGdM/loft-annex1.jpg">
+                </td>
+            </tr><tr>
+                <td>Annex2 Entry Doors1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 9</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-annex2-entry-doors1.jpg" class="thumbnail" alt="Annex2 Entry Doors1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/pvvz0DSG/loft-annex2-entry-doors1.jpg">
+                </td>
+            </tr><tr>
+                <td>Window3</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 10</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-window3.jpg" class="thumbnail" alt="Window3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/XxRT4d4k/loft-window3.jpg">
+                </td>
+            </tr><tr>
+                <td>Window2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 11</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-window2.jpg" class="thumbnail" alt="Window2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8LdyT74W/loft-window2.jpg">
+                </td>
+            </tr><tr>
+                <td>Desk</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 12</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-desk.jpg" class="thumbnail" alt="Desk" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/0VQ018BY/loft-desk.jpg">
+                </td>
+            </tr><tr>
+                <td>Window1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 13</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-window1.jpg" class="thumbnail" alt="Window1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/9kxkXg6P/loft-window1.jpg">
+                </td>
+            </tr><tr>
+                <td>Main View3</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Overall Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 14</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-main-view3.jpg" class="thumbnail" alt="Main View3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/VcFhDjgP/loft-main-view3.jpg">
+                </td>
+            </tr><tr>
+                <td>Bed2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 15</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-bed2.jpg" class="thumbnail" alt="Bed2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/wFSS9jzy/loft-bed2.jpg">
+                </td>
+            </tr><tr>
+                <td>Main View2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Overall good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 16</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-main-view2.jpg" class="thumbnail" alt="Main View2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/MDh1rpm7/loft-main-view2.jpg">
+                </td>
+            </tr><tr>
+                <td>Cupboard</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 17</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-cupboard.jpg" class="thumbnail" alt="Cupboard" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/9kRTy7Kx/loft-cupboard.jpg">
+                </td>
+            </tr><tr>
+                <td>Main View1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition overeall: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 18</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-main-view1.jpg" class="thumbnail" alt="Main View1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/sdFwQMGg/loft-main-view1.jpg">
+                </td>
+            </tr><tr>
+                <td>Cupboard Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 19</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-cupboard-exterior.jpg" class="thumbnail" alt="Cupboard Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/X6kQ580/loft-cupboard-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Hatch Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 20</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-hatch-interior.jpg" class="thumbnail" alt="Hatch Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/27RNM5Xm/loft-hatch-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Stairs</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 21</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-stairs.jpg" class="thumbnail" alt="Stairs" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/jPTRPxhT/loft-stairs.jpg">
+                </td>
+            </tr><tr>
+                <td>Annex2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 22</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-annex2.jpg" class="thumbnail" alt="Annex2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8gL5hxc4/loft-annex2.jpg">
+                </td>
+            </tr><tr>
+                <td>Annex1-2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 23</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-annex1-2.jpg" class="thumbnail" alt="Annex1-2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/JwmVF4sJ/loft-annex1-2.jpg">
+                </td>
+            </tr><tr>
+                <td>Flooring Fix1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Issue historically repairs, not exact colour match.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 24</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-flooring-fix1.jpg" class="thumbnail" alt="Flooring Fix1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/Kp5S9wST/loft-flooring-fix1.jpg">
+                </td>
+            </tr><tr>
+                <td>Flooring Fix2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition:&nbsp;Issue historically repairs, not exact colour match.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 25</span>
+                    <img src="Dynamic%20Inventory%20System_files/loft-flooring-fix2.jpg" class="thumbnail" alt="Flooring Fix2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mr6hJqm0/loft-flooring-fix2.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="issue" role="tabpanel" aria-labelledby="issue-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Issue</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Downstairs Bathroom Door</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Poor. Water damage on interior.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/issue-downstairs-bathroom-door.jpg" class="thumbnail" alt="Downstairs Bathroom Door" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/SwV0q9q2/issue-downstairs-bathroom-door.jpg">
+                </td>
+            </tr><tr>
+                <td>Loft Annex1 Entry</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Poor. Plaster board damage.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/issue-loft-annex1-entry.jpg" class="thumbnail" alt="Loft Annex1 Entry" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mFHJGRcX/issue-loft-annex1-entry.jpg">
+                </td>
+            </tr><tr>
+                <td>Exterior Balcony Storage Area Door</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Poor. Paint flaking away.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/issue-exterior-balcony-storage-area-door.jpg" class="thumbnail" alt="Exterior Balcony Storage Area Door" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8DKgvW9D/issue-exterior-balcony-storage-area-door.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="living-area" role="tabpanel" aria-labelledby="living-area-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Living-area</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                            <i class="fas fa-edit me-1"></i>Edit Section
+                        </button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Coat Hooks</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-coat-hooks.jpg" class="thumbnail" alt="Coat Hooks" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/n8bCSRLG/living-area-coat-hooks.jpg">
+                </td>
+            </tr><tr>
+                <td>Intercom</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-intercom.jpg" class="thumbnail" alt="Intercom" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8ZGqNhh/living-area-intercom.jpg">
+                </td>
+            </tr><tr>
+                <td>Shelf</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-shelf.jpg" class="thumbnail" alt="Shelf" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/60dVQHvr/living-area-shelf.jpg">
+                </td>
+            </tr><tr>
+                <td>Storage Units</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-storage-units.jpg" class="thumbnail" alt="Storage Units" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/bjqfx5r3/living-area-storage-units.jpg">
+                </td>
+            </tr><tr>
+                <td>Cupboard</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-cupboard.jpg" class="thumbnail" alt="Cupboard" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/ycbkQhjH/living-area-cupboard.jpg">
+                </td>
+            </tr><tr>
+                <td>Main2</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: TV unit : Good</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-main2.jpg" class="thumbnail" alt="Main2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/DgCKJdVH/living-area-main2.jpg">
+                </td>
+            </tr><tr>
+                <td>Window3</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-window3.jpg" class="thumbnail" alt="Window3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/x8RjLhy9/living-area-window3.jpg">
+                </td>
+            </tr><tr>
+                <td>Batchroom Door Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 8</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-batchroom-door-exterior.jpg" class="thumbnail" alt="Batchroom Door Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/knXb8BJ/living-area-batchroom-door-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Storage Unit2</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good, some discolouration.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 9</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-storage-unit2.jpg" class="thumbnail" alt="Storage Unit2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/1fjkH6F4/living-area-storage-unit2.jpg">
+                </td>
+            </tr><tr>
+                <td>Sofa</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 10</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-sofa.jpg" class="thumbnail" alt="Sofa" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mFy9ZF9T/living-area-sofa.jpg">
+                </td>
+            </tr><tr>
+                <td>Window 1</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 11</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-window-1.jpg" class="thumbnail" alt="Window 1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/2YMbnbDg/living-area-window-1.jpg">
+                </td>
+            </tr><tr>
+                <td>Mirror</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 12</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-mirror.jpg" class="thumbnail" alt="Mirror" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/fVHKrvY1/living-area-mirror.jpg">
+                </td>
+            </tr><tr>
+                <td>Stairs</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 13</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-stairs.jpg" class="thumbnail" alt="Stairs" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/gZnqVBsN/living-area-stairs.jpg">
+                </td>
+            </tr><tr>
+                <td>Glass Table</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good, some paint damage.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 14</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-glass-table.jpg" class="thumbnail" alt="Glass Table" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/jjCSNRR/living-area-glass-table.jpg">
+                </td>
+            </tr><tr>
+                <td>Window2</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 15</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-window2.jpg" class="thumbnail" alt="Window2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/HcfdgVQ/living-area-window2.jpg">
+                </td>
+            </tr><tr>
+                <td>Shoe Unit</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 16</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-shoe-unit.jpg" class="thumbnail" alt="Shoe Unit" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/1GcQ238s/living-area-shoe-unit.jpg">
+                </td>
+            </tr><tr>
+                <td>Shelf2</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 17</span>
+                    <img src="Dynamic%20Inventory%20System_files/living-area-shelf2.jpg" class="thumbnail" alt="Shelf2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/PG9z2XjQ/living-area-shelf2.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="kitchen" role="tabpanel" aria-labelledby="kitchen-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Kitchen</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                            <i class="fas fa-edit me-1"></i>Edit Section
+                        </button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Main</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition in General: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-main.jpg" class="thumbnail" alt="Main" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/ZzZQC6jk/kitchen-main.jpg">
+                </td>
+            </tr><tr>
+                <td>Glass Wall Unit</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-glass-wall-unit.jpg" class="thumbnail" alt="Glass Wall Unit" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/fzcH0pbx/kitchen-glass-wall-unit.jpg">
+                </td>
+            </tr><tr>
+                <td>Main2</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition of units: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-main2.jpg" class="thumbnail" alt="Main2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/BHGzc4LK/kitchen-main2.jpg">
+                </td>
+            </tr><tr>
+                <td>Extractor</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-extractor.jpg" class="thumbnail" alt="Extractor" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/8DfYT28Y/kitchen-extractor.jpg">
+                </td>
+            </tr><tr>
+                <td>Hob</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-hob.jpg" class="thumbnail" alt="Hob" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/9kVWfZDB/kitchen-hob.jpg">
+                </td>
+            </tr><tr>
+                <td>Sink</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-sink.jpg" class="thumbnail" alt="Sink" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/vxWGLfLp/kitchen-sink.jpg">
+                </td>
+            </tr><tr>
+                <td>Main3</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition in general: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-main3.jpg" class="thumbnail" alt="Main3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/yndTPNL4/kitchen-main3.jpg">
+                </td>
+            </tr><tr>
+                <td>Fridge</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Good, minor marks and discolouration.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 8</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-fridge.jpg" class="thumbnail" alt="Fridge" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/bMTJSbY2/kitchen-fridge.jpg">
+                </td>
+            </tr><tr>
+                <td>Kettle</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition:&nbsp;Good, minor marks and discolouration..</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 9</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-kettle.jpg" class="thumbnail" alt="Kettle" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/ZjntvCm/kitchen-kettle.jpg">
+                </td>
+            </tr><tr>
+                <td>Microwave Interior</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 10</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-microwave-interior.jpg" class="thumbnail" alt="Microwave Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/60rBQQnH/kitchen-microwave-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Freezer</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 11</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-freezer.jpg" class="thumbnail" alt="Freezer" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/dsn9zrLR/kitchen-freezer.jpg">
+                </td>
+            </tr><tr>
+                <td>Magic Corner Interior</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 12</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-magic-corner-interior.jpg" class="thumbnail" alt="Magic Corner Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/VWjSF68K/kitchen-magic-corner-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Under Boiler</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition of Unit: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 13</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-under-boiler.jpg" class="thumbnail" alt="Under Boiler" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/xSVWgcT9/kitchen-under-boiler.jpg">
+                </td>
+            </tr><tr>
+                <td>Microwave And Oven</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 14</span>
+                    <img src="Dynamic%20Inventory%20System_files/kitchen-microwave-and-oven.jpg" class="thumbnail" alt="Microwave And Oven" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/Kpjq8LpR/kitchen-microwave-and-oven.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="upstairs" role="tabpanel" aria-labelledby="upstairs-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Upstairs</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Guest Wardrobe</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-wardrobe.jpg" class="thumbnail" alt="Guest Wardrobe" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/KxLBcpW8/upstairs-guest-wardrobe.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Draws2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-draws2.jpg" class="thumbnail" alt="Guest Draws2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/GfbDZ0Zx/upstairs-guest-draws2.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Draws4</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-draws4.jpg" class="thumbnail" alt="Guest Draws4" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/0jw1bWzc/upstairs-guest-draws4.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Draws3</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-draws3.jpg" class="thumbnail" alt="Guest Draws3" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/mgmNGSs/upstairs-guest-draws3.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Bath</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-bath.jpg" class="thumbnail" alt="Bathroom Bath" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/VWPYkL5F/upstairs-bathroom-bath.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Bed</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-bed.jpg" class="thumbnail" alt="Guest Bed" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/pB9Gr6GJ/upstairs-guest-bed.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Light</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-light.jpg" class="thumbnail" alt="Guest Light" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/zCcFM9t/upstairs-guest-light.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Bath2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 8</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-bath2.jpg" class="thumbnail" alt="Bathroom Bath2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/sxbpZHT/upstairs-bathroom-bath2.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Draws1</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 9</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-draws1.jpg" class="thumbnail" alt="Guest Draws1" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/nsXsMbRc/upstairs-guest-draws1.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Bedroom Door Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 10</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-bedroom-door-exterior.jpg" class="thumbnail" alt="Guest Bedroom Door Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/W8FmqV0/upstairs-guest-bedroom-door-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Wadrobe Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 11</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-wadrobe-interior.jpg" class="thumbnail" alt="Master Wadrobe Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/B5gWBg77/upstairs-master-wadrobe-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Bedside Tables</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 12</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-bedside-tables.jpg" class="thumbnail" alt="Master Bedside Tables" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/676J9MKq/upstairs-master-bedside-tables.jpg">
+                </td>
+            </tr><tr>
+                <td>Guest Door Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 13</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-guest-door-interior.jpg" class="thumbnail" alt="Guest Door Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/Z6xRh43q/upstairs-guest-door-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Door Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 14</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-door-interior.jpg" class="thumbnail" alt="Master Door Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/v6jYtT0b/upstairs-master-door-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Bedside Table</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 15</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-bedside-table.jpg" class="thumbnail" alt="Master Bedside Table" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/J6XbKYg/upstairs-master-bedside-table.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Door Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 16</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-door-exterior.jpg" class="thumbnail" alt="Bathroom Door Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/XfKwS6bf/upstairs-bathroom-door-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Wadrobe Interior2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 17</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-wadrobe-interior2.jpg" class="thumbnail" alt="Master Wadrobe Interior2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/jkjWRgpq/upstairs-master-wadrobe-interior2.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Bed</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Mattress brand new, bed in excellent condition.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 18</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-bed.jpg" class="thumbnail" alt="Master Bed" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/60MmR5xh/upstairs-master-bed.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Toilet</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 19</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-toilet.jpg" class="thumbnail" alt="Bathroom Toilet" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/prhVKSVK/upstairs-bathroom-toilet.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Sink</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 20</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-sink.jpg" class="thumbnail" alt="Bathroom Sink" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/PZs4YScw/upstairs-bathroom-sink.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Shelfs</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 21</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-shelfs.jpg" class="thumbnail" alt="Bathroom Shelfs" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/rGsn2nWf/upstairs-bathroom-shelfs.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Light</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 22</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-light.jpg" class="thumbnail" alt="Bathroom Light" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/spP1tzzj/upstairs-bathroom-light.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Bath Taps</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 23</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-bath-taps.jpg" class="thumbnail" alt="Bathroom Bath Taps" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/VYPb8zLs/upstairs-bathroom-bath-taps.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Towel Rail</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 24</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-towel-rail.jpg" class="thumbnail" alt="Bathroom Towel Rail" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/wN9q9KXw/upstairs-bathroom-towel-rail.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Wadrobe Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 25</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-wadrobe-exterior.jpg" class="thumbnail" alt="Master Wadrobe Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/sdvx6Ch7/upstairs-master-wadrobe-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Master Light</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 26</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-master-light.jpg" class="thumbnail" alt="Master Light" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/ds57xGfX/upstairs-master-light.jpg">
+                </td>
+            </tr><tr>
+                <td>Bathroom Mirror</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 27</span>
+                    <img src="Dynamic%20Inventory%20System_files/upstairs-bathroom-mirror.jpg" class="thumbnail" alt="Bathroom Mirror" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/fd4DvFCS/upstairs-bathroom-mirror.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="central" role="tabpanel" aria-labelledby="central-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Central</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                            <i class="fas fa-edit me-1"></i>Edit Section
+                        </button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Heating Boiler</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/central-heating-boiler.jpg" class="thumbnail" alt="Heating Boiler" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/bM5LnpMV/central-heating-boiler.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="downstairs-bathroom" role="tabpanel" aria-labelledby="downstairs-bathroom-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Downstairs-bathroom</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Showerhead2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-showerhead2.jpg" class="thumbnail" alt="Showerhead2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/V0m9Jk32/downstairs-bathroom-showerhead2.jpg">
+                </td>
+            </tr><tr>
+                <td>Main</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition in General: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-main.jpg" class="thumbnail" alt="Main" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/gFtLRdjx/downstairs-bathroom-main.jpg">
+                </td>
+            </tr><tr>
+                <td>Showerhead</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: New.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-showerhead.jpg" class="thumbnail" alt="Showerhead" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/Wv1LR4fj/downstairs-bathroom-showerhead.jpg">
+                </td>
+            </tr><tr>
+                <td>Towel Rail</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-towel-rail.jpg" class="thumbnail" alt="Towel Rail" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/5br79ss/downstairs-bathroom-towel-rail.jpg">
+                </td>
+            </tr><tr>
+                <td>Toilet</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-toilet.jpg" class="thumbnail" alt="Toilet" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/TDxMfhv0/downstairs-bathroom-toilet.jpg">
+                </td>
+            </tr><tr>
+                <td>Main2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Washing machine: Good, Cabinet: good, some scratches. Sink: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-main2.jpg" class="thumbnail" alt="Main2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/r2khTTYG/downstairs-bathroom-main2.jpg">
+                </td>
+            </tr><tr>
+                <td>Shower</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/downstairs-bathroom-shower.jpg" class="thumbnail" alt="Shower" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/BH0zJBJJ/downstairs-bathroom-shower.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="exterior" role="tabpanel" aria-labelledby="exterior-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Exterior</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Balcony Door1 Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-door1-interior.jpg" class="thumbnail" alt="Balcony Door1 Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/nMRZjWPX/exterior-balcony-door1-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Front Door</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Average, some discoloration and scratches.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-front-door.jpg" class="thumbnail" alt="Front Door" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/bgzH9dW7/exterior-front-door.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony Storage Area</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-storage-area.jpg" class="thumbnail" alt="Balcony Storage Area" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/9k0ppvbH/exterior-balcony-storage-area.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony Cupboard</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 4</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-cupboard.jpg" class="thumbnail" alt="Balcony Cupboard" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/DgSczXKv/exterior-balcony-cupboard.jpg">
+                </td>
+            </tr><tr>
+                <td>Main Door Interior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Average, some minor scratches.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 5</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-main-door-interior.jpg" class="thumbnail" alt="Main Door Interior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/h1Tbv5SY/exterior-main-door-interior.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony Door2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 6</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-door2.jpg" class="thumbnail" alt="Balcony Door2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/hxyDSPtW/exterior-balcony-door2.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony Door Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 7</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-door-exterior.jpg" class="thumbnail" alt="Balcony Door Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/WNq071RD/exterior-balcony-door-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony Storage Area Exterior</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Average, some damage .</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 8</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony-storage-area-exterior.jpg" class="thumbnail" alt="Balcony Storage Area Exterior" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/7xM5PrWZ/exterior-balcony-storage-area-exterior.jpg">
+                </td>
+            </tr><tr>
+                <td>Balcony</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Some soiling and requiring re-grouting.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 9</span>
+                    <img src="Dynamic%20Inventory%20System_files/exterior-balcony.jpg" class="thumbnail" alt="Balcony" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/9mMBWdVc/exterior-balcony.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div><div class="tab-pane fade dynamic-section" id="dining" role="tabpanel" aria-labelledby="dining-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">Dining</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn"><i class="fas fa-edit me-1"></i>Edit</button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        <tr>
+                <td>Area Table Chairs</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good, some minor scratches.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 1</span>
+                    <img src="Dynamic%20Inventory%20System_files/dining-area-table-chairs.jpg" class="thumbnail" alt="Area Table Chairs" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/1fvVQyM6/dining-area-table-chairs.jpg">
+                </td>
+            </tr><tr>
+                <td>Area Door2</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: Good.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 2</span>
+                    <img src="Dynamic%20Inventory%20System_files/dining-area-door2.jpg" class="thumbnail" alt="Area Door2" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/2z4TYBV/dining-area-door2.jpg">
+                </td>
+            </tr><tr>
+                <td>Area Table Chair Example Condition</td>
+                <td>
+                    <span class="editable" contenteditable="false">Condition: All chairs in similar condition, clean and good condition without soiling.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig 3</span>
+                    <img src="Dynamic%20Inventory%20System_files/dining-area-table-chair-example-condition.jpg" class="thumbnail" alt="Area Table Chair Example Condition" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="https://i.ibb.co/7x30Nn49/dining-area-table-chair-example-condition.jpg">
+                </td>
+            </tr></tbody>
+                    </table>
+                </div></div>
+
+        <div class="declaration">
+            <h3 class="section-title">2. Declaration</h3>
+            <p>Whilst every care has been taken to ensure the accuracy of this schedule, accuracy cannot be guaranteed by the preparer.</p>
+            <p>The Landlord and the Tenant(s) are reminded that it is 
+their responsibility to check the accuracy of this schedule and are 
+advised to sign it in confirmation.</p>
+            <p>This inventory relates only to the furniture, furnishings
+ and all Landlord's equipment and contents in the property. It is no 
+guarantee of, or report on, the adequacy of, or safety of any such 
+equipment or contents, merely a record that such items exist in the 
+property at the date of the inventory and the superficial content of 
+same.</p>
+            <p>This is to certify that we the undersigned have carefully
+ checked the foregoing inventory and subject to the marginal notes, 
+consider this to be a fair and correct schedule of condition of the 
+contents therein.</p>
+            <p>The tenant/landlord has 7 days from receipt of this 
+inventory to notify the agent/landlord/inventory company of any 
+discrepancies.</p>
+
+            <div class="row signature-area">
+                <div class="col-md-6">
+                    <p><strong>Signed by the landlord:</strong></p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Signature:</p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Print Name: <span class="editable" contenteditable="false" id="landlordName">PAUL HINDE</span></p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Date: / /</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Signed by the tenant(s):</strong></p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Signature:</p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Print Name:</p>
+                    <div class="signature-line mb-2" style="height: 1px; background: #000; width: 70%;"></div>
+                    <p class="mb-0">Date: / /</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Inventory and Schedule of Condition for <span id="footerAddress">189 St. Vincent Street</span></p>
+            <p>Generated on <span id="generationDate">Saturday, 20 September 2025</span></p>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Image View</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="Dynamic%20Inventory%20System_files/dining-area-table-chair-example-condition_002.jpg" alt="Enlarged view" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="back-to-top" style="display: flex;"><i class="fas fa-arrow-up"></i></a>
+
+    <script src="Dynamic%20Inventory%20System_files/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize jsPDF
+        window.jsPDF = window.jspdf.jsPDF;
+
+        // Set current date
+        const now = new Date();
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('en-GB');
+        document.getElementById('generationDate').textContent = now.toLocaleDateString('en-GB', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        
+        // Image modal functionality
+        const imageModal = document.getElementById('imageModal');
+        imageModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const imageUrl = button.getAttribute('data-bs-image');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageUrl;
+        });
+        
+        // Back to top button
+        const backToTopButton = document.querySelector('.back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.style.display = 'flex';
+            } else {
+                backToTopButton.style.display = 'none';
+            }
+        });
+        
+        backToTopButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Test image links functionality
+        document.getElementById('testLinks').addEventListener('click', function() {
+            const testResults = document.getElementById('testResults');
+            const resultContent = document.getElementById('resultContent');
+            
+            testResults.style.display = 'block';
+            resultContent.innerHTML = '<p>Testing image links... <div class="spinner-border spinner-border-sm" role="status"></div></p>';
+            
+            const images = document.querySelectorAll('.thumbnail');
+            let tested = 0;
+            let successful = 0;
+            
+            images.forEach(img => {
+                const testImage = new Image();
+                testImage.onload = function() {
+                    tested++;
+                    successful++;
+                    
+                    if (tested === images.length) {
+                        resultContent.innerHTML = `<p>Test completed: ${successful} of ${images.length} images loaded successfully.</p>`;
+                    }
+                };
+                
+                testImage.onerror = function() {
+                    tested++;
+                    
+                    if (tested === images.length) {
+                        resultContent.innerHTML = `<p>Test completed: ${successful} of ${images.length} images loaded successfully.</p>`;
+                    }
+                };
+                
+                testImage.src = img.src;
+            });
+        });
+        
+        // Toggle edit mode for property details
+        document.getElementById('editProperty').addEventListener('click', function() {
+            const editables = document.querySelectorAll('.property-details .editable');
+            const isEditing = editables[0].contentEditable === 'true';
+            
+            editables.forEach(editable => {
+                editable.contentEditable = !isEditing;
+            });
+            
+            this.innerHTML = isEditing ? 
+                '<i class="fas fa-edit me-1"></i>Edit' : 
+                '<i class="fas fa-check me-1"></i>Save';
+                
+            // Update footer address if needed
+            if (!isEditing) {
+                document.getElementById('footerAddress').textContent = 
+                    document.getElementById('propertyAddress').textContent.split(',')[0];
+            }
+        });
+        
+        // Toggle edit mode for sections
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('edit-section-btn')) {
+                const section = e.target.closest('.tab-pane');
+                const editables = section.querySelectorAll('.editable');
+                const isEditing = editables[0].contentEditable === 'true';
+                
+                editables.forEach(editable => {
+                    editable.contentEditable = !isEditing;
+                });
+                
+                e.target.innerHTML = isEditing ? 
+                    '<i class="fas fa-edit me-1"></i>Edit' : 
+                    '<i class="fas fa-check me-1"></i>Save';
+            }
+        });
+        
+        // Function to create a new section based on filename
+        function createSectionFromFilename(filename, imageUrl) {
+            // Remove file extension and split by underscore
+            const nameParts = filename.replace(/\.[^/.]+$/, "").split('_');
+            
+            if (nameParts.length < 2) {
+                console.warn(`Filename ${filename} doesn't follow the section_item pattern`);
+                return null;
+            }
+            
+            const sectionName = nameParts[0].charAt(0).toUpperCase() + nameParts[0].slice(1);
+            const itemName = nameParts.slice(1).map(part => 
+                part.charAt(0).toUpperCase() + part.slice(1)
+            ).join(' ');
+            
+            // Check if section already exists
+            let sectionTab = document.querySelector(`#${sectionName.toLowerCase()}-tab`);
+            let sectionContent = document.querySelector(`#${sectionName.toLowerCase()}`);
+            
+            // Create new section if it doesn't exist
+            if (!sectionTab) {
+                // Create tab
+                const tabList = document.getElementById('inventoryTabs');
+                const newTab = document.createElement('li');
+                newTab.className = 'nav-item';
+                newTab.innerHTML = `
+                    <button class="nav-link" id="${sectionName.toLowerCase()}-tab" data-bs-toggle="tab" 
+                            data-bs-target="#${sectionName.toLowerCase()}" type="button" role="tab">
+                        ${sectionName}
+                    </button>
+                `;
+                tabList.appendChild(newTab);
+                
+                // Create content
+                const tabContent = document.getElementById('inventoryTabsContent');
+                const newContent = document.createElement('div');
+                newContent.className = 'tab-pane fade dynamic-section';
+                newContent.id = sectionName.toLowerCase();
+                newContent.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="section-title mb-0">${sectionName}</h3>
+                        <button class="btn btn-sm btn-outline-secondary edit-section-btn">
+                            <i class="fas fa-edit me-1"></i>Edit Section
+                        </button>
+                    </div>
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Item</th>
+                                <th width="45%">Details</th>
+                                <th width="30%">Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Items will be added here -->
+                        </tbody>
+                    </table>
+                `;
+                tabContent.appendChild(newContent);
+                
+                sectionContent = newContent;
+            }
+            
+            // Add item to section
+            const tbody = sectionContent.querySelector('tbody');
+            const figureNumber = tbody.children.length + 1;
+            
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${itemName}</td>
+                <td>
+                    <span class="editable" contenteditable="true">Condition: Excellent.</span>
+                </td>
+                <td>
+                    <span class="figure-badge">Fig ${figureNumber}</span>
+                    <img src="${imageUrl}" class="thumbnail" alt="${itemName}" 
+                         data-bs-toggle="modal" data-bs-target="#imageModal"
+                         data-bs-image="${imageUrl}">
+                </td>
+            `;
+            tbody.appendChild(newRow);
+            
+            return {section: sectionName, item: itemName};
+        }
+        
+        // Multiple image upload functionality
+        document.getElementById('uploadImages').addEventListener('click', function() {
+            const fileInput = document.getElementById('imageFiles');
+            const apiKey = document.getElementById('apiKey').value;
+            
+            if (!fileInput.files.length) {
+                alert('Please select images to upload.');
+                return;
+            }
+            
+            const uploadProgress = document.getElementById('uploadProgress');
+            const uploadResult = document.getElementById('uploadResult');
+            
+            uploadProgress.innerHTML = '<p>Uploading images... <div class="spinner-border spinner-border-sm" role="status"></div></p>';
+            uploadResult.innerHTML = '';
+            
+            const files = Array.from(fileInput.files);
+            let uploaded = 0;
+            let errors = 0;
+            const results = [];
+            
+            files.forEach(file => {
+                const formData = new FormData();
+                formData.append('image', file);
+                
+                fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    uploaded++;
+                    
+                    if (data.success) {
+                        results.push({
+                            name: file.name,
+                            url: data.data.url,
+                            success: true
+                        });
+                        
+                        // Create section and item from filename
+                        const created = createSectionFromFilename(file.name, data.data.url);
+                        
+                        if (created) {
+                            console.log(`Created ${created.section} section with ${created.item} item`);
+                        }
+                    } else {
+                        errors++;
+                        results.push({
+                            name: file.name,
+                            error: data.error.message,
+                            success: false
+                        });
+                    }
+                    
+                    // Update progress
+                    uploadProgress.innerHTML = `<p>Uploaded ${uploaded} of ${files.length} images</p>`;
+                    
+                    // If all done, show results
+                    if (uploaded + errors === files.length) {
+                        let resultHTML = '<div class="alert alert-info"><h5>Upload Results</h5><ul class="mb-0">';
+                        
+                        results.forEach(result => {
+                            if (result.success) {
+                                resultHTML += `<li>${result.name}: <span class="text-success">Success</span> - <a href="${result.url}" target="_blank">View</a></li>`;
+                            } else {
+                                resultHTML += `<li>${result.name}: <span class="text-danger">Error - ${result.error}</span></li>`;
+                            }
+                        });
+                        
+                        resultHTML += '</ul></div>';
+                        uploadResult.innerHTML = resultHTML;
+                    }
+                })
+                .catch(error => {
+                    errors++;
+                    results.push({
+                        name: file.name,
+                        error: error.message,
+                        success: false
+                    });
+                    
+                    // Update progress
+                    uploadProgress.innerHTML = `<p>Uploaded ${uploaded} of ${files.length} images</p>`;
+                    
+                    // If all done, show results
+                    if (uploaded + errors === files.length) {
+                        let resultHTML = '<div class="alert alert-info"><h5>Upload Results</h5><ul class="mb-0">';
+                        
+                        results.forEach(result => {
+                            if (result.success) {
+                                resultHTML += `<li>${result.name}: <span class="text-success">Success</span></li>`;
+                            } else {
+                                resultHTML += `<li>${result.name}: <span class="text-danger">Error - ${result.error}</span></li>`;
+                            }
+                        });
+                        
+                        resultHTML += '</ul></div>';
+                        uploadResult.innerHTML = resultHTML;
+                    }
+                });
+            });
+        });
+        
+        // Generate PDF functionality
+        document.getElementById('generatePDF').addEventListener('click', function() {
+            // Create a new jsPDF instance
+            const doc = new jsPDF();
+            
+            // Add header
+            doc.setFontSize(20);
+            doc.text("Inventory and Schedule of Condition", 105, 15, { align: "center" });
+            doc.setFontSize(12);
+            doc.text(`Generated on ${now.toLocaleDateString('en-GB')}`, 105, 22, { align: "center" });
+            
+            // Add property details
+            doc.setFontSize(14);
+            doc.text("Property Details", 14, 32);
+            doc.setFontSize(11);
+            doc.text(`Address: ${document.getElementById('propertyAddress').textContent}`, 14, 39);
+            doc.text(`House Type: ${document.getElementById('houseType').textContent}`, 14, 46);
+            doc.text(`Detachment: ${document.getElementById('detachment').textContent}`, 14, 53);
+            
+            let yPosition = 65;
+            
+            // Add content from each section
+            const sections = document.querySelectorAll('.tab-pane');
+            
+            sections.forEach(section => {
+                const sectionTitle = section.querySelector('.section-title');
+                if (sectionTitle) {
+                    // Add section title
+                    if (yPosition > 250) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    doc.setFontSize(14);
+                    doc.text(sectionTitle.textContent, 14, yPosition);
+                    yPosition += 10;
+                    
+                    // Add table content
+                    const tables = section.querySelectorAll('table');
+                    tables.forEach(table => {
+                        const rows = table.querySelectorAll('tbody tr');
+                        
+                        rows.forEach(row => {
+                            if (yPosition > 250) {
+                                doc.addPage();
+                                yPosition = 20;
+                            }
+                            
+                            const cells = row.querySelectorAll('td');
+                            if (cells.length >= 3) {
+                                const itemName = cells[0].textContent;
+                                const itemDetails = cells[1].textContent;
+                                
+                                doc.setFontSize(11);
+                                doc.setFont(undefined, 'bold');
+                                doc.text(itemName, 14, yPosition);
+                                doc.setFont(undefined, 'normal');
+                                
+                                // Split details into multiple lines if too long
+                                const splitDetails = doc.splitTextToSize(itemDetails, 170);
+                                doc.text(splitDetails, 14, yPosition + 7);
+                                
+                                yPosition += 7 + (splitDetails.length * 5);
+                            }
+                        });
+                    });
+                    
+                    yPosition += 10;
+                }
+            });
+            
+            // Add declaration
+            if (yPosition > 200) {
+                doc.addPage();
+                yPosition = 20;
+            }
+            
+            doc.setFontSize(14);
+            doc.text("Declaration", 14, yPosition);
+            yPosition += 10;
+            
+            doc.setFontSize(10);
+            const declarationText = document.querySelector('.declaration').textContent;
+            const splitDeclaration = doc.splitTextToSize(declarationText, 180);
+            doc.text(splitDeclaration, 14, yPosition);
+            
+            // Save the PDF
+            doc.save(`Inventory_Report_${now.toISOString().slice(0, 10)}.pdf`);
+        });
+        
+        // Reset functionality
+        document.getElementById('resetContent').addEventListener('click', function() {
+            if (confirm("Are you sure you want to reset all dynamically generated content? This cannot be undone.")) {
+                // Remove all dynamic tabs and sections
+                const dynamicTabs = document.querySelectorAll('#inventoryTabs .nav-item:not(:first-child):not(:nth-child(2)):not(:nth-child(3))');
+                dynamicTabs.forEach(tab => tab.remove());
+                
+                const dynamicSections = document.querySelectorAll('#inventoryTabsContent .tab-pane.dynamic-section');
+                dynamicSections.forEach(section => section.remove());
+                
+                // Clear upload results
+                document.getElementById('uploadResult').innerHTML = '';
+                document.getElementById('uploadProgress').innerHTML = '';
+                
+                // Clear file input
+                document.getElementById('imageFiles').value = '';
+                
+                // Reset to first tab
+                document.querySelector('#external-tab').click();
+                
+                alert("All dynamically generated content has been reset.");
+            }
+        });
+        
+        // Load images from localStorage on page load if available
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedImages = localStorage.getItem('inventoryImages');
+            if (savedImages) {
+                const imageMap = JSON.parse(savedImages);
+                
+                const thumbnails = document.querySelectorAll('.thumbnail');
+                thumbnails.forEach(thumbnail => {
+                    const imageName = thumbnail.getAttribute('data-image-name');
+                    if (imageName && imageMap[imageName]) {
+                        thumbnail.src = imageMap[imageName];
+                        thumbnail.setAttribute('data-bs-image', imageMap[imageName]);
+                    }
+                });
+            }
+        });
+    </script>
+
+
+
+</body></html>
